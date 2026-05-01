@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>BCI - Boletim de Cadastro Imobiliário</title>
+<style>
+  /* ============================================
+     RESET E TIPOGRAFIA
+     ============================================ */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+
+  html, body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8pt;
+    color: #000;
+    background: #fff;
+    line-height: 1.2;
+  }
+
+  /* ============================================
+     ESTRUTURA DE PÁGINA
+     ============================================ */
+  .page {
+    width: 194mm;     /* A4 (210mm) - margens (16mm) */
+    min-height: 281mm; /* A4 (297mm) - margens (16mm) */
+    padding: 0;
+    margin: 0 auto 10mm auto;
+    background: #fff;
+    page-break-after: always;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
+  }
+
+  /* ============================================
+     CABEÇALHO INSTITUCIONAL
+     ============================================ */
+  .header {
+    text-align: center;
+    border: 1.5px solid #000;
+    padding: 4px 0;
+  }
+
+  .header .estado {
+    font-size: 9pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+
+  .header .municipio {
+    font-size: 11pt;
+    font-weight: bold;
+    margin: 2px 0;
+  }
+
+  .header .titulo {
+    font-size: 10pt;
+    font-weight: bold;
+    margin-top: 2px;
+  }
+
+  /* ============================================
+     TABELA BASE
+     ============================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  td, th {
+    border: 1px solid #000;
+    padding: 2px 4px;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+
+  /* ============================================
+     LABELS E VALORES
+     ============================================ */
+  .label {
+    font-size: 7pt;
+    font-weight: bold;
+    background: #f0f0f0;
+    text-transform: uppercase;
+  }
+
+  .value {
+    font-size: 9pt;
+    min-height: 14px;
+    background: #fff;
+  }
+
+  .value-sm {
+    font-size: 8pt;
+    min-height: 12px;
+  }
+
+  /* ============================================
+     SEÇÃO HEADER (faixas escuras)
+     ============================================ */
+  .section-header {
+    background: #000;
+    color: #fff;
+    font-size: 8pt;
+    font-weight: bold;
+    text-align: center;
+    padding: 3px 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid #000;
+  }
+
+  /* ============================================
+     CABEÇALHO CADASTRAL (linha superior)
+     ============================================ */
+  .cadastro-header td {
+    height: 32px;
+  }
+
+  .cadastro-header .label {
+    height: 14px;
+    padding: 1px 4px;
+  }
+
+  /* ============================================
+     CATEGORIAS (boxes com códigos)
+     ============================================ */
+  .categorias {
+    margin-top: 0;
+  }
+
+  .categorias td {
+    vertical-align: top;
+    padding: 0;
+  }
+
+  .cat-header {
+    background: #d0d0d0;
+    font-size: 7.5pt;
+    font-weight: bold;
+    text-align: left;
+    padding: 3px 4px;
+    border-bottom: 1px solid #000;
+    text-transform: uppercase;
+  }
+
+  .cat-options {
+    padding: 3px 5px;
+    font-size: 7.5pt;
+    line-height: 1.35;
+  }
+
+  .cat-option {
+    display: block;
+    padding: 0;
+  }
+
+  .cat-option.marked {
+    background: #ffe680;
+    font-weight: bold;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  .cat-code {
+    display: inline-block;
+    min-width: 22px;
+    font-weight: bold;
+  }
+
+  /* ============================================
+     BENEFÍCIOS (lista com checkboxes)
+     ============================================ */
+  .beneficios .ben-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1px 0;
+    font-size: 7.5pt;
+  }
+
+  .ben-item .ben-label {
+    flex: 1;
+    border-bottom: 1px dotted #888;
+    margin-right: 4px;
+  }
+
+  .ben-check {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+    text-align: center;
+    line-height: 10px;
+    font-size: 9pt;
+    font-weight: bold;
+  }
+
+  .ben-check.yes::before {
+    content: "X";
+  }
+
+  /* ============================================
+     UTILITÁRIOS
+     ============================================ */
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .text-left { text-align: left; }
+
+  .w-5  { width: 5%; }
+  .w-10 { width: 10%; }
+  .w-15 { width: 15%; }
+  .w-20 { width: 20%; }
+  .w-25 { width: 25%; }
+  .w-30 { width: 30%; }
+  .w-33 { width: 33.33%; }
+  .w-50 { width: 50%; }
+
+  .nb-top    { border-top: none; }
+  .nb-bottom { border-bottom: none; }
+
+  /* ============================================
+     PÁGINA 2 - FOTOS E ASSINATURAS
+     ============================================ */
+  .fotos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-top: 4mm;
+  }
+
+  .foto-cell {
+    border: 1px solid #000;
+    padding: 4px;
+    text-align: center;
+  }
+
+  .foto-cell img {
+    width: 100%;
+    height: 80mm;
+    object-fit: cover;
+    display: block;
+  }
+
+  .foto-cell .foto-legenda {
+    font-size: 8pt;
+    margin-top: 4px;
+    min-height: 10pt;
+  }
+
+  .foto-cell .foto-empty {
+    width: 100%;
+    height: 80mm;
+    background: #f5f5f5;
+    border: 1px dashed #aaa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 9pt;
+  }
+
+  .assinaturas-section {
+    margin-top: 6mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+  }
+
+  .assinatura-box {
+    border: 1px solid #000;
+    padding: 4px;
+    text-align: center;
+  }
+
+  .assinatura-box img {
+    width: 100%;
+    height: 30mm;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .assinatura-box .assinatura-empty {
+    height: 30mm;
+    border-bottom: 1px solid #000;
+  }
+
+  .assinatura-box .assinatura-label {
+    margin-top: 4px;
+    font-size: 8pt;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  /* ============================================
+     RODAPÉ
+     ============================================ */
+  .footer {
+    margin-top: 6mm;
+    padding-top: 2mm;
+    border-top: 1px solid #888;
+    font-size: 7pt;
+    color: #555;
+    text-align: center;
+  }
+
+  /* ============================================
+     PRINT - REMOVER FUNDOS DE EDIÇÃO
+     ============================================ */
+  @media print {
+    body {
+      background: #fff;
+    }
+    .page {
+      box-shadow: none;
+      margin: 0 auto;
+    }
+    .preview-banner {
+      display: none;
+    }
+  }
+
+  /* ============================================
+     PREVIEW BANNER (só aparece em tela)
+     ============================================ */
+  .preview-banner {
+    background: #fffbcc;
+    border: 1px solid #cc9900;
+    padding: 8px 12px;
+    margin: 0 auto 10mm auto;
+    width: 194mm;
+    font-size: 9pt;
+    color: #553300;
+  }
+
+  @media screen {
+    body {
+      background: #ddd;
+      padding: 10mm 0;
+    }
+    .page {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-banner">
+  <strong>Modo preview.</strong> Esta é a versão de prototipação do PDF do BCI.
+  Os dados são fictícios e servem para validar o layout. Use Ctrl+P para visualizar como será impresso/exportado.
+</div>
+
+<!-- ====================================================
+     PÁGINA 1 — IDENTIFICAÇÃO, CONTRIBUINTE, TERRENO
+     ==================================================== -->
+<div class="page">
+
+  <!-- CABEÇALHO INSTITUCIONAL -->
+  <div class="header">
+    <div class="estado">ESTADO DO MARANHÃO</div>
+    <div class="municipio">PREFEITURA MUNICIPAL DE CAXIAS</div>
+    <div class="titulo">BCI – BOLETIM DE CADASTRO IMOBILIÁRIO</div>
+  </div>
+
+  <!-- LINHA DE CADASTRO/INSCRIÇÃO/PROCESSO -->
+  <table class="cadastro-header" style="margin-top: 1mm;">
+    <colgroup>
+      <col style="width: 12%;">
+      <col style="width: 18%;">
+      <col style="width: 18%;">
+      <col style="width: 22%;">
+      <col style="width: 12%;">
+      <col style="width: 18%;">
+    </colgroup>
+    <tr>
+      <td class="label">Cadastro</td>
+      <td class="value">123456</td>
+      <td class="label">Inscrição imobiliária</td>
+      <td class="value">01.02.345.6789-0</td>
+      <td class="label">Processo</td>
+      <td class="value">2024/0042</td>
+    </tr>
+    <tr>
+      <td class="label">Data</td>
+      <td class="value">15/03/2024</td>
+      <td class="label">Dist/Z/Quadra/Lote</td>
+      <td class="value">01 / A / 042 / 015</td>
+      <td class="label">Nº</td>
+      <td class="value">789</td>
+    </tr>
+  </table>
+
+  <!-- IDENTIFICAÇÃO DO CONTRIBUINTE -->
+  <div class="section-header" style="margin-top: 1mm;">Dados do contribuinte</div>
+  <table>
+    <tr>
+      <td class="label w-20">CPF / CNPJ</td>
+      <td class="value w-30">123.456.789-00</td>
+      <td class="label w-15">Contribuinte</td>
+      <td class="value">João da Silva Santos</td>
+    </tr>
+    <tr>
+      <td class="label">RG - Identidade</td>
+      <td class="value">1.234.567 SSP-MA</td>
+      <td class="label">Nacionalidade</td>
+      <td class="value">Brasileira</td>
+    </tr>
+    <tr>
+      <td class="label">Data nascimento</td>
+      <td class="value">12/05/1975</td>
+      <td class="label">Estado civil</td>
+      <td class="value">Casado</td>
+    </tr>
+    <tr>
+      <td class="label">Telefone fixo</td>
+      <td class="value">(99) 3521-1234</td>
+      <td class="label">Celular</td>
+      <td class="value">(99) 98765-4321</td>
+    </tr>
+    <tr>
+      <td class="label">E-mail</td>
+      <td class="value" colspan="3">joao.santos@email.com</td>
+    </tr>
+  </table>
+
+  <!-- ENDEREÇO DO IMÓVEL -->
+  <div class="section-header" style="margin-top: 1mm;">Endereço do imóvel</div>
+  <table>
+    <tr>
+      <td class="label w-50">Logradouro</td>
+      <td class="label w-10">Número</td>
+      <td class="label w-25">Bairro</td>
+      <td class="label w-15">CEP</td>
+    </tr>
+    <tr>
+      <td class="value">Rua Coronel Pedro Alves</td>
+      <td class="value">245</td>
+      <td class="value">Centro</td>
+      <td class="value">65604-001</td>
+    </tr>
+  </table>
+
+  <!-- ENDEREÇO DE CORRESPONDÊNCIA -->
+  <div class="section-header" style="margin-top: 1mm;">Endereço de correspondência</div>
+  <table>
+    <tr>
+      <td class="label w-50">Logradouro</td>
+      <td class="label w-10">Número</td>
+      <td class="label w-25">Bairro</td>
+      <td class="label w-15">CEP</td>
+    </tr>
+    <tr>
+      <td class="value">Av. Getúlio Vargas</td>
+      <td class="value">1820</td>
+      <td class="value">Trezidela</td>
+      <td class="value">65604-220</td>
+    </tr>
+  </table>
+
+  <!-- LIMITES -->
+  <div class="section-header" style="margin-top: 1mm;">Limites</div>
+  <table>
+    <tr>
+      <td class="label w-15">Frente</td>
+      <td class="value w-35">Rua Coronel Pedro Alves</td>
+      <td class="label w-15">Fundo</td>
+      <td class="value">Lote 14, quadra 042</td>
+    </tr>
+    <tr>
+      <td class="label">Lat. direita</td>
+      <td class="value">Lote 16, quadra 042</td>
+      <td class="label">Lat. esquerda</td>
+      <td class="value">Lote 15-A, quadra 042</td>
+    </tr>
+  </table>
+
+  <!-- CARACTERÍSTICAS FÍSICAS DO TERRENO -->
+  <div class="section-header" style="margin-top: 1mm;">Características físicas do imóvel</div>
+  <table>
+    <tr>
+      <td class="label">Área (m²)</td>
+      <td class="label">Testada</td>
+      <td class="label">Taxada</td>
+      <td class="label">L. direita</td>
+      <td class="label">L. esquerda</td>
+      <td class="label">Fundo</td>
+    </tr>
+    <tr>
+      <td class="value">300,00</td>
+      <td class="value">12,00</td>
+      <td class="value">12,00</td>
+      <td class="value">25,00</td>
+      <td class="value">25,00</td>
+      <td class="value">12,00</td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DO TERRENO - LINHA 1 -->
+  <table class="categorias" style="margin-top: 1mm;">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">01 - Ocupação</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Inexistente</span>
+          <span class="cat-option"><span class="cat-code">01</span> Não construído</span>
+          <span class="cat-option"><span class="cat-code">02</span> Ruínas</span>
+          <span class="cat-option"><span class="cat-code">04</span> Em demolição</span>
+          <span class="cat-option"><span class="cat-code">05</span> Const. paralisada</span>
+          <span class="cat-option marked"><span class="cat-code">06</span> Construído</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">02 - Bem imóvel / Patrimônio</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">27</span> Público</span>
+          <span class="cat-option marked"><span class="cat-code">28</span> Particular</span>
+          <span class="cat-option"><span class="cat-code">29</span> Religioso</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">03 - Utilização</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">10</span> Terreno sem uso</span>
+          <span class="cat-option marked"><span class="cat-code">11</span> Residencial</span>
+          <span class="cat-option"><span class="cat-code">12</span> Comércio / Serviço</span>
+          <span class="cat-option"><span class="cat-code">13</span> Indústria</span>
+          <span class="cat-option"><span class="cat-code">14</span> Agropecuário</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DO TERRENO - LINHA 2 -->
+  <table class="categorias">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">04 - Limitação</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option marked"><span class="cat-code">01</span> Cerca / Muro</span>
+          <span class="cat-option"><span class="cat-code">02</span> Sem cerca / muro</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">05 - Uso do imóvel</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">30</span> Alugado / Cedido</span>
+          <span class="cat-option marked"><span class="cat-code">31</span> Próprio</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">06 - Situação</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">07</span> Esquina / Duas frentes</span>
+          <span class="cat-option marked"><span class="cat-code">08</span> Uma frente</span>
+          <span class="cat-option"><span class="cat-code">09</span> Encravado / Vila</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DO TERRENO - LINHA 3 (TOPO/PEDO/BENEFÍCIOS) -->
+  <table class="categorias">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">07 - Topografia</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option marked"><span class="cat-code">21</span> Plano</span>
+          <span class="cat-option"><span class="cat-code">22</span> Aclive</span>
+          <span class="cat-option"><span class="cat-code">23</span> Declive</span>
+          <span class="cat-option"><span class="cat-code">24</span> Top. irregular</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">08 - Pedologia</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">15</span> Alagado</span>
+          <span class="cat-option"><span class="cat-code">16</span> Inundável</span>
+          <span class="cat-option"><span class="cat-code">17</span> Rochoso</span>
+          <span class="cat-option marked"><span class="cat-code">18</span> Normal</span>
+          <span class="cat-option"><span class="cat-code">19</span> Arenoso</span>
+          <span class="cat-option"><span class="cat-code">20</span> Combinação</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">09 - Benefícios do logradouro</div>
+        <div class="cat-options beneficios">
+          <div class="ben-item">
+            <span class="ben-label">Iluminação pública</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Limpeza pública</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Coleta de lixo</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Água</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Esgoto</span>
+            <span class="ben-check"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Galeria pluvial</span>
+            <span class="ben-check"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Rede telefônica</span>
+            <span class="ben-check yes"></span>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+</div>
+
+<!-- ====================================================
+     PÁGINA 2 — EDIFICAÇÃO
+     ==================================================== -->
+<div class="page">
+
+  <!-- CABEÇALHO REPETIDO COMPACTO -->
+  <table class="cadastro-header">
+    <colgroup>
+      <col style="width: 12%;">
+      <col style="width: 18%;">
+      <col style="width: 18%;">
+      <col style="width: 22%;">
+      <col style="width: 12%;">
+      <col style="width: 18%;">
+    </colgroup>
+    <tr>
+      <td class="label">Cadastro</td>
+      <td class="value">123456</td>
+      <td class="label">Inscrição imobiliária</td>
+      <td class="value">01.02.345.6789-0</td>
+      <td class="label">Processo</td>
+      <td class="value">2024/0042</td>
+    </tr>
+  </table>
+
+  <div class="section-header" style="margin-top: 1mm;">Características da edificação</div>
+
+  <!-- DESCRIÇÃO E ÁREA -->
+  <table>
+    <tr>
+      <td class="label w-25">Descrição do imóvel</td>
+      <td class="value">Casa de alvenaria, 1 pavimento, 3 quartos</td>
+      <td class="label w-20">Área construída (m²)</td>
+      <td class="value w-15">120,00</td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DA EDIFICAÇÃO - LINHA 1 -->
+  <table class="categorias" style="margin-top: 1mm;">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">01 - Ocupação</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option marked"><span class="cat-code">01</span> Casa / Sobrado</span>
+          <span class="cat-option"><span class="cat-code">02</span> Apartamento</span>
+          <span class="cat-option"><span class="cat-code">03</span> Telheiro</span>
+          <span class="cat-option"><span class="cat-code">04</span> Galpão</span>
+          <span class="cat-option"><span class="cat-code">05</span> Indústria</span>
+          <span class="cat-option"><span class="cat-code">06</span> Loja</span>
+          <span class="cat-option"><span class="cat-code">07</span> Especial</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">03 - Cobertura</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">27</span> Palha / Zinco</span>
+          <span class="cat-option"><span class="cat-code">28</span> Fibra de cimento</span>
+          <span class="cat-option marked"><span class="cat-code">29</span> Telha</span>
+          <span class="cat-option"><span class="cat-code">30</span> Lage</span>
+          <span class="cat-option"><span class="cat-code">31</span> Especial</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">04 - Construção</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option marked"><span class="cat-code">41</span> Alvenaria</span>
+          <span class="cat-option"><span class="cat-code">42</span> Taipa</span>
+          <span class="cat-option"><span class="cat-code">43</span> Choça / Barroco</span>
+          <span class="cat-option"><span class="cat-code">44</span> Madeira</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DA EDIFICAÇÃO - LINHA 2 -->
+  <table class="categorias">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">05 - Est. conservação</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">49</span> Nova / Ótimo</span>
+          <span class="cat-option marked"><span class="cat-code">50</span> Bom</span>
+          <span class="cat-option"><span class="cat-code">51</span> Regular</span>
+          <span class="cat-option"><span class="cat-code">52</span> Mau</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">06 - Estrutura</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">45</span> Concreto</span>
+          <span class="cat-option marked"><span class="cat-code">46</span> Alvenaria</span>
+          <span class="cat-option"><span class="cat-code">47</span> Madeira</span>
+          <span class="cat-option"><span class="cat-code">48</span> Metálica</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">07 - Fachada</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option marked"><span class="cat-code">58</span> Alinhada</span>
+          <span class="cat-option"><span class="cat-code">59</span> Recuada</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DA EDIFICAÇÃO - LINHA 3 -->
+  <table class="categorias">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">08 - Forro</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">22</span> Inexistente</span>
+          <span class="cat-option"><span class="cat-code">23</span> Madeira</span>
+          <span class="cat-option"><span class="cat-code">24</span> Estuque</span>
+          <span class="cat-option marked"><span class="cat-code">25</span> Lage</span>
+          <span class="cat-option"><span class="cat-code">26</span> Chapas</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">09 - Instalação elétrica</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">53</span> Inexistente</span>
+          <span class="cat-option"><span class="cat-code">54</span> Aparente</span>
+          <span class="cat-option marked"><span class="cat-code">55</span> Embutida</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">10 - Instalação sanitária</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">32</span> Inexistente</span>
+          <span class="cat-option"><span class="cat-code">33</span> Externa</span>
+          <span class="cat-option"><span class="cat-code">34</span> Interna</span>
+          <span class="cat-option marked"><span class="cat-code">35</span> Interna completa</span>
+          <span class="cat-option"><span class="cat-code">36</span> Mais de 1 interna</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- CATEGORIAS DA EDIFICAÇÃO - LINHA 4 -->
+  <table class="categorias">
+    <tr>
+      <td class="w-33">
+        <div class="cat-header">11 - Piso</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">15</span> Terra batida</span>
+          <span class="cat-option"><span class="cat-code">16</span> Cimento</span>
+          <span class="cat-option marked"><span class="cat-code">17</span> Cerâmica / Mosaico</span>
+          <span class="cat-option"><span class="cat-code">18</span> Tábuas</span>
+          <span class="cat-option"><span class="cat-code">20</span> Mat. plástico</span>
+          <span class="cat-option"><span class="cat-code">21</span> Especial</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">12 - Posição</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option marked"><span class="cat-code">37</span> Isolada</span>
+          <span class="cat-option"><span class="cat-code">38</span> Geminada</span>
+          <span class="cat-option"><span class="cat-code">39</span> Superposta</span>
+          <span class="cat-option"><span class="cat-code">40</span> Conjugada</span>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">13 - Revestimento</div>
+        <div class="cat-options">
+          <span class="cat-option"><span class="cat-code">00</span> Sem informação</span>
+          <span class="cat-option"><span class="cat-code">08</span> Sem revestimento</span>
+          <span class="cat-option marked"><span class="cat-code">09</span> Emboço / Reboco</span>
+          <span class="cat-option"><span class="cat-code">10</span> Óleo</span>
+          <span class="cat-option"><span class="cat-code">11</span> Caiação</span>
+          <span class="cat-option"><span class="cat-code">12</span> Madeira</span>
+          <span class="cat-option"><span class="cat-code">13</span> Cerâmica</span>
+          <span class="cat-option"><span class="cat-code">14</span> Especial</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- BENEFÍCIOS NA UNIDADE + FATOR DE LOCALIZAÇÃO -->
+  <table class="categorias">
+    <tr>
+      <td class="w-66" style="width: 66.66%;" colspan="2">
+        <div class="cat-header">14 - Benefícios na unidade</div>
+        <div class="cat-options beneficios" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px;">
+          <div class="ben-item">
+            <span class="ben-label">Esgoto</span>
+            <span class="ben-check"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Energia elétrica</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Água</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Telefone</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Poço</span>
+            <span class="ben-check"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Fossa</span>
+            <span class="ben-check yes"></span>
+          </div>
+          <div class="ben-item">
+            <span class="ben-label">Coleta de lixo</span>
+            <span class="ben-check yes"></span>
+          </div>
+        </div>
+      </td>
+      <td class="w-33">
+        <div class="cat-header">15 - Fator de localização</div>
+        <div class="cat-options" style="text-align: center; padding: 12px 4px;">
+          <div style="font-size: 7pt; margin-bottom: 4px;">FL</div>
+          <div style="font-size: 14pt; font-weight: bold; padding: 8px; border: 1px solid #000; display: inline-block; min-width: 50px;">1,20</div>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+</div>
+
+<!-- ====================================================
+     PÁGINA 3 — FOTOS E ASSINATURAS
+     ==================================================== -->
+<div class="page">
+
+  <!-- CABEÇALHO REPETIDO COMPACTO -->
+  <table class="cadastro-header">
+    <colgroup>
+      <col style="width: 12%;">
+      <col style="width: 18%;">
+      <col style="width: 18%;">
+      <col style="width: 22%;">
+      <col style="width: 12%;">
+      <col style="width: 18%;">
+    </colgroup>
+    <tr>
+      <td class="label">Cadastro</td>
+      <td class="value">123456</td>
+      <td class="label">Inscrição imobiliária</td>
+      <td class="value">01.02.345.6789-0</td>
+      <td class="label">Processo</td>
+      <td class="value">2024/0042</td>
+    </tr>
+  </table>
+
+  <!-- FOTOS -->
+  <div class="section-header" style="margin-top: 1mm;">Fotos do imóvel</div>
+  <div class="fotos-grid">
+    <div class="foto-cell">
+      <div class="foto-empty">[ Foto 1 — Fachada ]</div>
+      <div class="foto-legenda">Fachada principal</div>
+    </div>
+    <div class="foto-cell">
+      <div class="foto-empty">[ Foto 2 — Lateral ]</div>
+      <div class="foto-legenda">Lateral direita</div>
+    </div>
+    <div class="foto-cell">
+      <div class="foto-empty">[ Foto 3 — Fundos ]</div>
+      <div class="foto-legenda">Fundos do terreno</div>
+    </div>
+    <div class="foto-cell">
+      <div class="foto-empty">[ Foto 4 — Detalhe ]</div>
+      <div class="foto-legenda">Detalhe da construção</div>
+    </div>
+  </div>
+
+  <!-- ASSINATURAS -->
+  <div class="section-header" style="margin-top: 6mm;">Assinaturas</div>
+  <div class="assinaturas-section">
+    <div class="assinatura-box">
+      <div class="assinatura-empty"></div>
+      <div class="assinatura-label">Vistoriador</div>
+    </div>
+    <div class="assinatura-box">
+      <div class="assinatura-empty"></div>
+      <div class="assinatura-label">Proprietário</div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ -->
+  <div class="footer">
+    Documento gerado eletronicamente pelo aplicativo BCI Mobile · Caxias-MA · Vistoria realizada em 15/03/2024
+  </div>
+
+</div>
+
+</body>
+</html>
